@@ -1,0 +1,54 @@
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from app import app
+
+client = app.test_client()
+
+
+def page():
+    return client.get("/").get_data(as_text=True)
+
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.get_json() == {"status": "ok"}
+
+
+def test_index_loads():
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "nastrader" in r.get_data(as_text=True)
+
+
+def test_all_sections_present():
+    html = page()
+    for name in ["chart", "news", "position", "trades", "log"]:
+        assert f'id="{name}"' in html, name
+
+
+def test_dark_theme():
+    html = page()
+    assert "--bg: #070708" in html
+    assert "background: var(--bg)" in html
+
+
+def test_fonts_referenced():
+    html = page()
+    assert "fonts.googleapis.com" in html
+    assert "Hanken+Grotesk" in html and "JetBrains+Mono" in html
+    assert '"Hanken Grotesk"' in html
+
+
+def test_layout_grid_and_responsive():
+    html = page()
+    assert "display: grid" in html
+    assert "grid-template-columns: 1fr 1fr" in html
+    assert "@media (max-width: 800px)" in html
+
+
+def test_disclaimer_visible():
+    assert "Not financial advice" in page()

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nastrader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #070708; --panel: #101012; --line: #222226; --text: #e8e8ea; --muted: #8b8b93; --accent: #d4d0ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Hanken Grotesk", system-ui, sans-serif; }
+    header { padding: 20px 28px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 14px; }
+    header h1 { margin: 0; font-size: 20px; color: var(--accent); font-family: "JetBrains Mono", monospace; }
+    header span { color: var(--muted); font-size: 14px; }
+    main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px 28px; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-height: 160px; }
+    section.wide { grid-column: 1 / -1; }
+    h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    .empty { color: var(--muted); font-size: 14px; }
+    footer { padding: 16px 28px 28px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>nastrader</h1>
+    <span>Nasdaq 100 paper trading</span>
+  </header>
+  <main>
+    <section class="wide" id="chart"><h2>Price</h2><p class="empty">Price chart appears here.</p></section>
+    <section id="news"><h2>News</h2><p class="empty">No headlines yet.</p></section>
+    <section id="position"><h2>Position</h2><p class="empty">No open position.</p></section>
+    <section id="trades"><h2>Trade history</h2><p class="empty">No trades yet.</p></section>
+    <section id="log"><h2>Decision log</h2><p class="empty">Reasons for each trade are listed here.</p></section>
+  </main>
+  <footer>Paper trading only. Not financial advice.</footer>
+</body>
+</html>

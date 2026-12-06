@@ -14,7 +14,15 @@ Work in progress. The app is built feature by feature, see the commit history.
 
 ## Run
 
-Coming with the first app commit.
+Needs Python 3.10+.
+
+```
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Open http://localhost:5050. Run the tests with `pytest`.
 
 ## Disclaimer
 
