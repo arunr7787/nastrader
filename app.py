@@ -16,10 +16,9 @@ def health():
 
 
 if __name__ == "__main__":
-    # 5000 is taken by AirPlay on macOS, so default to 5050
-    # Bind all interfaces so LAN + Tailscale (http://bots:5050) work
+    # Bind all interfaces so LAN + Tailscale (http://bots:8801) work
     app.run(
         host=os.environ.get("HOST", "0.0.0.0"),
-        port=int(os.environ.get("PORT", 5050)),
+        port=int(os.environ.get("PORT", 8801)),
         debug=False,
     )

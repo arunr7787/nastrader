@@ -22,8 +22,8 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open http://bots:5050 (Tailscale / mobile) or http://127.0.0.1:5050 locally.
-The app binds `0.0.0.0:5050`. Run the tests with `pytest`.
+Open http://bots:8801 (Tailscale / mobile) or http://127.0.0.1:8801 locally.
+The app binds `0.0.0.0:8801`. Run the tests with `pytest`.
 
 ## Disclaimer
 
