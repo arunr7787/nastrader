@@ -17,10 +17,13 @@
     section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-height: 160px; }
     section.wide { grid-column: 1 / -1; }
     h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    #chartbox { height: 280px; display: none; }
+    h2 .meta { text-transform: none; letter-spacing: 0; margin-left: 8px; font: 12px "JetBrains Mono", monospace; color: var(--muted); }
     .empty { color: var(--muted); font-size: 14px; }
     footer { padding: 16px 28px 28px; color: var(--muted); font-size: 12px; }
     @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
 <body>
   <header>
@@ -28,12 +31,47 @@
     <span>Nasdaq 100 paper trading</span>
   </header>
   <main>
-    <section class="wide" id="chart"><h2>Price</h2><p class="empty">Price chart appears here.</p></section>
+    <section class="wide" id="chart">
+      <h2>Price <span id="pricemeta" class="meta"></span></h2>
+      <div id="chartbox"><canvas id="pricechart"></canvas></div>
+      <p id="chartmsg" class="empty">Loading prices...</p>
+    </section>
     <section id="news"><h2>News</h2><p class="empty">No headlines yet.</p></section>
     <section id="position"><h2>Position</h2><p class="empty">No open position.</p></section>
     <section id="trades"><h2>Trade history</h2><p class="empty">No trades yet.</p></section>
     <section id="log"><h2>Decision log</h2><p class="empty">Reasons for each trade are listed here.</p></section>
   </main>
   <footer>Paper trading only. Not financial advice.</footer>
+  <script>
+    async function loadPrices() {
+      const msg = document.getElementById("chartmsg");
+      try {
+        const data = await (await fetch("/api/prices")).json();
+        if (!data.rows.length) { msg.textContent = "No price data."; return; }
+        document.getElementById("chartbox").style.display = "block";
+        msg.style.display = "none";
+        document.getElementById("pricemeta").textContent =
+          data.symbol + " · " + (data.source === "sample" ? "sample data" : "live");
+        new Chart(document.getElementById("pricechart"), {
+          type: "line",
+          data: {
+            labels: data.rows.map(r => r.date),
+            datasets: [{ data: data.rows.map(r => r.close), borderColor: "#d4d0ff", borderWidth: 1.5, pointRadius: 0, tension: 0.2 }],
+          },
+          options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: "#8b8b93", maxTicksLimit: 8 }, grid: { color: "#222226" } },
+              y: { ticks: { color: "#8b8b93" }, grid: { color: "#222226" } },
+            },
+          },
+        });
+      } catch (e) {
+        msg.textContent = "Could not load prices.";
+      }
+    }
+    loadPrices();
+  </script>
 </body>
 </html>

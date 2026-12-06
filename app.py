@@ -2,12 +2,20 @@ import os
 
 from flask import Flask, jsonify, render_template
 
+import prices
+
 app = Flask(__name__)
 
 
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.route("/api/prices")
+def api_prices():
+    rows, source = prices.get_prices()
+    return jsonify(source=source, symbol="QQQ", rows=rows)
 
 
 @app.route("/health")

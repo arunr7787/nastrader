@@ -54,3 +54,20 @@ def test_layout_grid_and_responsive():
 
 def test_disclaimer_visible():
     assert "Not financial advice" in page()
+
+
+def test_prices_api(monkeypatch):
+    import app as app_module
+
+    rows = [{"date": "2026-01-02", "close": 400.0}]
+    monkeypatch.setattr(app_module.prices, "get_prices", lambda: (rows, "sample"))
+    data = client.get("/api/prices").get_json()
+    assert data["source"] == "sample" and data["rows"] == rows
+
+
+def test_chart_markup():
+    html = page()
+    assert 'id="pricechart"' in html
+    assert "chart.js" in html
+    assert "/api/prices" in html
+    assert "Price chart appears here" not in html
