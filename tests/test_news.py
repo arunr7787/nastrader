@@ -22,3 +22,14 @@ def test_broken_feed_is_skipped(monkeypatch):
     monkeypatch.setattr(news, "fetch", fake_fetch)
     items = news.get_news()
     assert len(items) == 4 and items[0]["title"] == "Nvidia beats estimates"
+
+
+def test_tags():
+    assert news.tag_headline("Nvidia beats estimates, stock surges") == "positive"
+    assert news.tag_headline("Intel misses targets and cuts outlook") == "negative"
+    assert news.tag_headline("Fed meeting scheduled for Wednesday") == "neutral"
+    assert news.tag_headline("Rally fades as stock falls") == "neutral"
+
+
+def test_parsed_items_have_tag():
+    assert news.parse_feed(RSS, "Test")[0]["tag"] == "positive"

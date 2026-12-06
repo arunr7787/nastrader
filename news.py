@@ -9,6 +9,17 @@ FEEDS = {
 }
 
 
+POSITIVE = ["beats", "surge", "jumps", "rally", "record", "gains", "upgrade", "growth", "soars", "rises"]
+NEGATIVE = ["miss", "falls", "plunge", "drops", "cuts", "downgrade", "lawsuit", "probe", "slump", "layoffs", "tumbles"]
+
+
+def tag_headline(title):
+    """Count keyword hits; more positive than negative -> positive, and so on."""
+    text = title.lower()
+    score = sum(w in text for w in POSITIVE) - sum(w in text for w in NEGATIVE)
+    return "positive" if score > 0 else "negative" if score < 0 else "neutral"
+
+
 def parse_feed(xml_text, source):
     items = []
     for item in ET.fromstring(xml_text).iter("item"):
@@ -20,7 +31,8 @@ def parse_feed(xml_text, source):
             when = parsedate_to_datetime(item.findtext("pubDate")).timestamp()
         except Exception:
             when = 0
-        items.append({"time": when, "source": source, "title": title, "link": link})
+        items.append({"time": when, "source": source, "title": title, "link": link,
+                      "tag": tag_headline(title)})
     return items
 
 
