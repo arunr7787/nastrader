@@ -1,4 +1,4 @@
-# nastrader
+# Nastrader
 
 A small paper-trading bot for the Nasdaq 100 with a live news feed. It runs fully on its own: no accounts, no API keys, no real money.
 

@@ -21,7 +21,9 @@ def test_health():
 def test_index_loads():
     r = client.get("/")
     assert r.status_code == 200
-    assert "nastrader" in r.get_data(as_text=True)
+    html = r.get_data(as_text=True)
+    assert "<title>Nastrader</title>" in html
+    assert "<h1>Nastrader</h1>" in html
 
 
 def test_all_sections_present():
