@@ -2,6 +2,7 @@ import os
 
 from flask import Flask, jsonify, render_template
 
+import news
 import prices
 
 app = Flask(__name__)
@@ -16,6 +17,11 @@ def index():
 def api_prices():
     rows, source = prices.get_prices()
     return jsonify(source=source, symbol="QQQ", rows=rows)
+
+
+@app.route("/api/news")
+def api_news():
+    return jsonify(items=news.get_news())
 
 
 @app.route("/health")

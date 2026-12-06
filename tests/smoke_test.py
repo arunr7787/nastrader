@@ -71,3 +71,19 @@ def test_chart_markup():
     assert "chart.js" in html
     assert "/api/prices" in html
     assert "Price chart appears here" not in html
+
+
+def test_news_api(monkeypatch):
+    import app as app_module
+
+    sample = [{"time": 1, "source": "T", "title": "Stock surges", "link": "http://x", "tag": "positive"}]
+    monkeypatch.setattr(app_module.news, "get_news", lambda: sample)
+    data = client.get("/api/news").get_json()
+    assert data["items"][0]["tag"] == "positive"
+
+
+def test_news_panel_markup():
+    html = page()
+    assert 'id="newslist"' in html
+    assert "/api/news" in html
+    assert ".tag.positive" in html and ".tag.negative" in html
