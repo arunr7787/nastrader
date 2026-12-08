@@ -87,3 +87,18 @@ def test_news_panel_markup():
     assert 'id="newslist"' in html
     assert "/api/news" in html
     assert ".tag.positive" in html and ".tag.negative" in html
+
+
+def test_trading_api(monkeypatch):
+    import app as app_module
+
+    monkeypatch.setattr(app_module.prices, "get_prices", lambda: (prices_sample(), "sample"))
+    data = client.get("/api/trading").get_json()
+    assert set(data) >= {"position", "trades", "log", "equity", "cash", "source"}
+    assert len([e for e in data["log"] if e["action"] in ("buy", "sell")]) == len(data["trades"])
+
+
+def prices_sample():
+    import prices
+
+    return prices.load_sample()

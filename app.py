@@ -4,6 +4,7 @@ from flask import Flask, jsonify, render_template
 
 import news
 import prices
+import trader
 
 app = Flask(__name__)
 
@@ -22,6 +23,12 @@ def api_prices():
 @app.route("/api/news")
 def api_news():
     return jsonify(items=news.get_news())
+
+
+@app.route("/api/trading")
+def api_trading():
+    rows, source = prices.get_prices()
+    return jsonify(source=source, **trader.run(rows))
 
 
 @app.route("/health")
