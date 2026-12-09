@@ -29,6 +29,18 @@
     .tag.negative { color: #ff7b7b; border-color: #6a2d2d; }
     .tag.neutral { color: var(--muted); }
     #newslist { max-height: 420px; overflow-y: auto; }
+    .stats { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px; margin: 0; }
+    .stats dt { color: var(--muted); }
+    .stats dd { margin: 0; font-family: "JetBrains Mono", monospace; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: var(--muted); font-weight: 400; padding: 4px 8px 6px 0; }
+    td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); font-family: "JetBrains Mono", monospace; }
+    .pos { color: #6fdc8c; }
+    .neg { color: #ff7b7b; }
+    #tradesbox, #logbox { max-height: 320px; overflow-y: auto; }
+    .logline { padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    .logline:first-child { border-top: 0; }
+    .logline .meta { display: inline; margin-right: 8px; }
     .empty { color: var(--muted); font-size: 14px; }
     footer { padding: 16px 28px 28px; color: var(--muted); font-size: 12px; }
     @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
@@ -47,9 +59,9 @@
       <p id="chartmsg" class="empty">Loading prices...</p>
     </section>
     <section id="news"><h2>News</h2><div id="newslist"><p class="empty">Loading headlines...</p></div></section>
-    <section id="position"><h2>Position</h2><p class="empty">No open position.</p></section>
-    <section id="trades"><h2>Trade history</h2><p class="empty">No trades yet.</p></section>
-    <section id="log"><h2>Decision log</h2><p class="empty">Reasons for each trade are listed here.</p></section>
+    <section id="position"><h2>Position</h2><div id="positionbox"><p class="empty">Loading...</p></div></section>
+    <section id="trades"><h2>Trade history</h2><div id="tradesbox"><p class="empty">Loading...</p></div></section>
+    <section class="wide" id="log"><h2>Decision log</h2><div id="logbox"><p class="empty">Loading...</p></div></section>
   </main>
   <footer>Paper trading only. Not financial advice.</footer>
   <script>
@@ -101,6 +113,41 @@
     }
     loadNews();
     setInterval(loadNews, 300000);
+
+    const money = n => n.toLocaleString("en-US", {style: "currency", currency: "USD"});
+    const cls = n => (n > 0 ? "pos" : n < 0 ? "neg" : "");
+
+    function showTrading(d) {
+      const p = d.position;
+      const change = d.equity - d.start_cash;
+      document.getElementById("positionbox").innerHTML = '<dl class="stats">' +
+        (p ? `<dt>Holding</dt><dd>${p.shares} QQQ @ ${money(p.entry)}</dd><dt>Stop</dt><dd>${money(p.stop)}</dd>`
+           : '<dt>Holding</dt><dd>No open position</dd>') +
+        `<dt>Last price</dt><dd>${money(d.last_price)}</dd><dt>Cash</dt><dd>${money(d.cash)}</dd>` +
+        `<dt>Equity</dt><dd>${money(d.equity)} <span class="${cls(change)}">(${change >= 0 ? "+" : ""}${money(change)})</span></dd></dl>`;
+
+      const trades = d.trades.slice().reverse();
+      document.getElementById("tradesbox").innerHTML = trades.length
+        ? "<table><tr><th>Date</th><th>Side</th><th>Shares</th><th>Price</th><th>P/L</th></tr>" +
+          trades.map(t => `<tr><td>${t.date}</td><td>${t.side}</td><td>${t.shares}</td><td>${money(t.price)}</td>` +
+            `<td class="${cls(t.pnl)}">${t.side === "sell" ? money(t.pnl) : ""}</td></tr>`).join("") + "</table>"
+        : '<p class="empty">No trades yet.</p>';
+
+      const log = d.log.slice().reverse();
+      document.getElementById("logbox").innerHTML = log.length
+        ? log.map(e => `<div class="logline"><span class="meta"><span class="tag ${e.action === "buy" ? "positive" : e.action === "sell" ? "negative" : "neutral"}">${e.action}</span> ${e.date}</span>${esc(e.reason)}</div>`).join("")
+        : '<p class="empty">No decisions yet.</p>';
+    }
+
+    async function loadTrading() {
+      try {
+        showTrading(await (await fetch("/api/trading")).json());
+      } catch (e) {
+        for (const id of ["positionbox", "tradesbox", "logbox"])
+          document.getElementById(id).innerHTML = '<p class="empty">Could not load trading data.</p>';
+      }
+    }
+    loadTrading();
   </script>
 </body>
 </html>

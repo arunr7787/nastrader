@@ -102,3 +102,12 @@ def prices_sample():
     import prices
 
     return prices.load_sample()
+
+
+def test_trading_panels_markup():
+    html = page()
+    for el in ('id="positionbox"', 'id="tradesbox"', 'id="logbox"', "/api/trading"):
+        assert el in html
+    for old in ("No open position.</p>", "Reasons for each trade are listed here"):
+        assert old not in html
+    assert "table {" in html and ".stats" in html
