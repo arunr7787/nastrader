@@ -9,7 +9,9 @@ client = app.test_client()
 
 
 def page():
-    return client.get("/").get_data(as_text=True)
+    """The page plus its stylesheet and scripts."""
+    paths = ["/", "/static/style.css", "/static/app.js", "/static/trade.js"]
+    return "".join(client.get(p).get_data(as_text=True) for p in paths)
 
 
 def test_health():
@@ -50,6 +52,7 @@ def test_layout_grid_and_responsive():
     assert "display: grid" in html
     assert "grid-template-columns: 1fr 1fr" in html
     assert "@media (max-width: 800px)" in html
+    assert "min-height: 56px" in html and "safe-area-inset-bottom" in html
 
 
 def test_disclaimer_visible():
@@ -96,6 +99,35 @@ def test_trading_api(monkeypatch):
     data = client.get("/api/trading").get_json()
     assert set(data) >= {"position", "trades", "log", "equity", "cash", "source"}
     assert len([e for e in data["log"] if e["action"] in ("buy", "sell")]) == len(data["trades"])
+
+
+def test_order_buttons_present():
+    html = page()
+    for el in ('id="action"', 'id="amounts"', 'data-view="trade"', "/api/buy", "/api/sell"):
+        assert el in html, el
+
+
+def test_buy_and_sell_over_http(tmp_path, monkeypatch):
+    import app as app_module
+
+    quote = {"price": 500.0, "time": 1, "source": "yfinance", "prev_close": 499.0}
+    monkeypatch.setattr(app_module.account, "STATE", tmp_path / "account.json")
+    monkeypatch.setattr(app_module.prices, "get_quote", lambda: quote)
+
+    data = client.post("/api/buy", json={"amount": 5000}).get_json()
+    assert data["filled"]["shares"] == 10 and data["position"]["stop"] == 490.0
+    assert client.post("/api/buy", json={"amount": 5000}).status_code == 400
+    assert client.post("/api/sell", json={}).get_json()["position"] is None
+    assert client.get("/api/account").get_json()["cash"] == 100_000
+
+
+def test_orders_need_json(tmp_path, monkeypatch):
+    import app as app_module
+
+    monkeypatch.setattr(app_module.account, "STATE", tmp_path / "account.json")
+    assert client.post("/api/buy", data={"amount": "5000"}).status_code == 400
+    assert client.post("/api/reset").status_code == 400
+    assert client.post("/api/buy", json={"amount": "5000"}).status_code == 400
 
 
 def prices_sample():

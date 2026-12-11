@@ -9,6 +9,7 @@ Work in progress. The app is built feature by feature, see the commit history.
 - Live news feed for Nasdaq and US tech stocks from free RSS feeds, tagged positive, negative or neutral by keywords
 - QQQ / US100 prices from yfinance, with a bundled sample CSV as fallback
 - Moving-average crossover strategy on a paper account
+- Your own paper account: buy and sell QQQ from the page, built for the phone (one big button, three order sizes)
 - Fixed position size, a stop-loss on every trade and a daily loss limit
 - Web page with the news feed, price chart, current position, trade history and the reason for each trade
 
@@ -24,6 +25,14 @@ python app.py
 
 Open http://bots:8801 (Tailscale / mobile) or http://127.0.0.1:8801 locally.
 The app binds `0.0.0.0:8801`. Run the tests with `pytest`.
+
+## Paper trading from your phone
+
+1. Open the page and stay on the **Trade** tab.
+2. Pick $2,000, $5,000 or $10,000 and tap **Buy**. A 2% stop-loss is set for you.
+3. Tap **Sell** to close.
+
+The account starts with $100,000 of paper money and is saved in `data/account.json` (not in git). Orders fill at the latest yfinance price, which can be delayed; while the US market is closed that is the last close. The stop-loss is checked once a minute while the app runs, so a fill can be below the stop. Orders are paused if only the sample data is available. There is no login, so run it on a private network only.
 
 ## Disclaimer
 

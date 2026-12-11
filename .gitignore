@@ -5,3 +5,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 .DS_Store
+data/account.json
+data/account.tmp
