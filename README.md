@@ -44,6 +44,16 @@ AI_API_KEY=your-key-here python app.py
 
 The Bot tab then shows a buy, sell or hold opinion with a short reason, based on recent closes, the two moving averages and the latest headlines. It is advice only and never places an order. Calls cost money, so one answer is reused for 15 minutes. `AI_MODEL` picks a different model.
 
+## Optional broker adapter
+
+Off by default. `broker.py` shows where a real broker would plug in. The only adapter is a dry run that logs each order it would send; it connects nowhere and uses no real money.
+
+```
+BROKER=dryrun python app.py
+```
+
+Each buy, sell and stop-loss on your paper account then writes a line such as `dry-run order: buy 7 QQQ` to the server log. The paper account behaves the same either way.
+
 ## Disclaimer
 
 Paper-trading showcase only. Not financial advice. The strategy is a generic moving-average example, not a real trading system.

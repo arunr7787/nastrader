@@ -6,6 +6,7 @@ from flask import Flask, jsonify, render_template, request
 
 import account
 import ai
+import broker
 import news
 import prices
 import trader
@@ -45,7 +46,7 @@ def api_ai():
 
 def account_view(**extra):
     quote = prices.get_quote()
-    account.check_stop(quote)
+    broker.mirror(account.check_stop(quote))
     return jsonify(symbol="QQQ", quote=quote, **account.snapshot(quote), **extra)
 
 
@@ -58,6 +59,7 @@ def order(action):
         trade = action(body)
     except account.OrderError as e:
         return jsonify(error=str(e)), 400
+    broker.mirror(trade)
     return account_view(filled=trade)
 
 
@@ -97,7 +99,7 @@ def watch_stop(every=60):
     while True:
         time.sleep(every)
         try:
-            account.check_stop(prices.get_quote())
+            broker.mirror(account.check_stop(prices.get_quote()))
         except Exception:
             app.logger.exception("stop check failed")
 
