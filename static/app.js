@@ -15,6 +15,8 @@ document.querySelectorAll("#tabs button").forEach(tab => {
 });
 document.body.classList.add("trading");
 
+const shortDate = d => new Date(d + "T00:00").toLocaleDateString("en-US", {month: "short", day: "numeric"});
+
 async function loadPrices() {
   const msg = $("chartmsg");
   try {
@@ -34,8 +36,8 @@ async function loadPrices() {
         interaction: { mode: "index", intersect: false },
         plugins: { legend: { display: false } },
         scales: {
-          x: { ticks: { color: "#8b8b93", maxTicksLimit: 5 }, grid: { color: "#222226" } },
-          y: { ticks: { color: "#8b8b93" }, grid: { color: "#222226" } },
+          x: { ticks: { color: "#8b8b93", maxTicksLimit: 5, maxRotation: 0, callback(i) { return shortDate(this.getLabelForValue(i)); } }, grid: { color: "#222226" } },
+          y: { ticks: { color: "#8b8b93", callback: v => "$" + v }, grid: { color: "#222226" } },
         },
       },
     });

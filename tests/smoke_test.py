@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -143,3 +144,30 @@ def test_trading_panels_markup():
     for old in ("No open position.</p>", "Reasons for each trade are listed here"):
         assert old not in html
     assert "table {" in html and ".stats" in html
+
+
+def test_tap_targets():
+    css = client.get("/static/style.css").get_data(as_text=True)
+    for selector in ("button", ".item a", ".link"):
+        rule = re.search(rf"^{re.escape(selector)} \{{[^}}]*\}}", css, re.M).group()
+        assert "min-height: 44px" in rule, selector
+
+
+def test_text_contrast():
+    css = client.get("/static/style.css").get_data(as_text=True)
+    colors = dict(re.findall(r"--(\w+): (#[0-9a-f]{6})", css))
+
+    def luminance(color):
+        parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    # WCAG AA for normal text
+    for name in ("text", "muted", "accent", "up", "down"):
+        ratio = (luminance(colors[name]) + 0.05) / (luminance(colors["panel"]) + 0.05)
+        assert ratio >= 4.5, name
+
+
+def test_chart_labels_stay_readable():
+    js = client.get("/static/app.js").get_data(as_text=True)
+    assert "maxRotation: 0" in js and "shortDate" in js

@@ -37,7 +37,7 @@ h2 .meta { text-transform: none; letter-spacing: 0; margin-left: 8px; }
 .big.buy { background: var(--up); }
 .big.sell { background: var(--down); }
 .notice { margin: 0 0 8px; font-size: 13px; color: #e8c374; }
-.link { background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 0; margin-top: 8px; }
+.link { min-height: 44px; background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 0; margin-top: 8px; }
 
 #chartbox { height: 260px; display: none; }
 .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
@@ -45,7 +45,7 @@ h2 .meta { text-transform: none; letter-spacing: 0; margin-left: 8px; }
 .row .num { font-family: "JetBrains Mono", monospace; text-align: right; white-space: nowrap; }
 .item { padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .item:last-child { border-bottom: 0; }
-.item a { color: var(--text); text-decoration: none; }
+.item a { display: flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; }
 .item a:hover { color: var(--accent); }
 .tag { padding: 1px 7px; border-radius: 99px; font-size: 11px; border: 1px solid var(--line); }
 .tag.positive { color: var(--up); border-color: #2c5a3a; }
@@ -72,4 +72,8 @@ footer { padding: 8px 28px 28px; color: var(--muted); font-size: 12px; text-alig
   #view-trade { padding-bottom: 190px; }
   footer { padding-bottom: 90px; }
   body.trading footer { padding-bottom: 240px; }
+}
+@media (max-width: 360px) {
+  header span { font-size: 12px; }
+  .totals dd { font-size: 12px; }
 }
