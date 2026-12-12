@@ -5,6 +5,7 @@ import time
 from flask import Flask, jsonify, render_template, request
 
 import account
+import ai
 import news
 import prices
 import trader
@@ -32,6 +33,14 @@ def api_news():
 def api_trading():
     rows, source = prices.get_prices()
     return jsonify(source=source, **trader.run(rows))
+
+
+@app.route("/api/ai")
+def api_ai():
+    if not ai.enabled():
+        return jsonify(enabled=False)
+    rows, _ = prices.get_prices()
+    return jsonify(ai.opinion(rows, news.get_news()))
 
 
 def account_view(**extra):

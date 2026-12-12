@@ -11,6 +11,7 @@ document.querySelectorAll("#tabs button").forEach(tab => {
     document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + tab.dataset.view; });
     document.body.classList.toggle("trading", tab.dataset.view === "trade");
     window.scrollTo(0, 0);
+    if (tab.dataset.view === "bot") loadAI();
   };
 });
 document.body.classList.add("trading");
@@ -90,6 +91,21 @@ async function loadTrading() {
   } catch (e) {
     for (const id of ["positionbox", "tradesbox", "logbox"])
       $(id).innerHTML = '<p class="empty">Could not load trading data.</p>';
+  }
+}
+
+// stays hidden unless the server has a key for it
+async function loadAI() {
+  try {
+    const d = await (await fetch("/api/ai")).json();
+    if (!d.enabled) return;
+    $("ai").hidden = false;
+    const tag = {buy: "positive", sell: "negative", hold: "neutral"}[d.decision];
+    $("aibox").innerHTML = d.error
+      ? `<p class="empty">${esc(d.error)}</p>`
+      : `<div class="logline"><span class="tag ${tag}">${d.decision}</span> ${esc(d.reason)}</div>`;
+  } catch (e) {
+    $("ai").hidden = true;
   }
 }
 

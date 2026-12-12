@@ -34,6 +34,16 @@ The app binds `0.0.0.0:8801`. Run the tests with `pytest`.
 
 The account starts with $100,000 of paper money and is saved in `data/account.json` (not in git). Orders fill at the latest yfinance price, which can be delayed; while the US market is closed that is the last close. The stop-loss is checked once a minute while the app runs, so a fill can be below the stop. Orders are paused if only the sample data is available. There is no login, so run it on a private network only.
 
+## Optional AI opinion
+
+Off by default. To turn it on, start the app with a Claude API key:
+
+```
+AI_API_KEY=your-key-here python app.py
+```
+
+The Bot tab then shows a buy, sell or hold opinion with a short reason, based on recent closes, the two moving averages and the latest headlines. It is advice only and never places an order. Calls cost money, so one answer is reused for 15 minutes. `AI_MODEL` picks a different model.
+
 ## Disclaimer
 
 Paper-trading showcase only. Not financial advice. The strategy is a generic moving-average example, not a real trading system.
